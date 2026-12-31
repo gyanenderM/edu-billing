@@ -12,7 +12,7 @@ import threading
 import uuid
 from decimal import ROUND_HALF_UP, Decimal
 
-MAX_IDEMPOTENCY_KEY_LENGTH = 255
+MAX_IDEMPOTENCY_KEY_LENGTH = 64
 _CENT = Decimal("0.01")
 
 # Sync FastAPI handlers run in a threadpool, so each check-then-write on the in-memory
@@ -32,7 +32,7 @@ def process_payment(
     if not idempotency_key or not idempotency_key.strip():
         raise BillingError("idempotency_key is required")
     if len(idempotency_key) > MAX_IDEMPOTENCY_KEY_LENGTH or not idempotency_key.isprintable():
-        raise BillingError("idempotency_key must be at most 255 printable characters")
+        raise BillingError(f"idempotency_key must be at most {MAX_IDEMPOTENCY_KEY_LENGTH} printable characters")
     if not math.isfinite(amount_usd):
         raise BillingError("Payment amount must be a finite number")
 
@@ -61,6 +61,7 @@ def process_payment(
 
 
 def record_refund(refunds: list[dict], invoice: dict, amount_usd: float, reason: str) -> dict:
+    """Record a refund, rejecting non-positive amounts and totals above the amount paid. QACHECK"""
     if amount_usd <= 0:
         raise BillingError("Refund amount must be positive")
     if not math.isfinite(amount_usd):

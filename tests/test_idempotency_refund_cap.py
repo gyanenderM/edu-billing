@@ -72,10 +72,23 @@ def test_missing_key_is_validation_error():
     assert main.PAYMENTS == []
 
 
-@pytest.mark.parametrize("key", ["", "   ", "k" * 256, "k\n1"])
+@pytest.mark.parametrize("key", ["", "   ", "k" * 65, "k\n1"])
 def test_invalid_key_is_rejected(key):
     assert _pay(key=key).status_code == 400
     assert main.PAYMENTS == []
+
+
+def test_key_of_64_characters_is_accepted():
+    assert _pay(key="k" * 64).status_code == 200
+    assert len(main.PAYMENTS) == 1
+
+
+@pytest.mark.parametrize("amount", [0.0, -0.01])
+def test_zero_refund_is_rejected(amount):
+    refunds = []
+    with pytest.raises(BillingError, match="Refund amount must be positive"):
+        record_refund(refunds, _invoice(paid=100.0), amount, "drop")
+    assert refunds == []
 
 
 class _SlowList(list):
