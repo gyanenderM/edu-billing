@@ -14,8 +14,14 @@ CREATE TABLE IF NOT EXISTS payments (
     invoice_id TEXT NOT NULL REFERENCES invoices(invoice_id),
     amount_usd NUMERIC(10, 2) NOT NULL,
     method TEXT NOT NULL,
-    paid_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    paid_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    idempotency_key TEXT CONSTRAINT payments_idempotency_key_key UNIQUE
 );
+
+-- Migration for existing databases (no-op once the column exists). The column is
+-- nullable, so existing rows get NULL and the previous release keeps working.
+ALTER TABLE payments
+    ADD COLUMN IF NOT EXISTS idempotency_key TEXT CONSTRAINT payments_idempotency_key_key UNIQUE;
 
 CREATE TABLE IF NOT EXISTS aid_disbursements (
     disbursement_id TEXT PRIMARY KEY,
