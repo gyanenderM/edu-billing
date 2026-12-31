@@ -4,7 +4,7 @@ from app.service import disburse_aid, process_payment, record_refund
 def test_payment_marks_invoice_paid():
     inv = {"invoice_id": "i1", "amount_due_usd": 100.0, "amount_paid_usd": 0.0, "status": "open"}
     payments = []
-    process_payment(payments, inv, 100.0, "card")
+    process_payment(payments, inv, 100.0, "card", "k-baseline")
     assert inv["status"] == "paid"
 
 

@@ -29,6 +29,7 @@ class PaymentIn(BaseModel):
     invoice_id: str
     amount_usd: float
     method: str = "card"
+    idempotency_key: str
 
 
 class RefundIn(BaseModel):
@@ -71,8 +72,8 @@ def pay_invoice(body: PaymentIn):
     if not inv:
         raise HTTPException(404, "Invoice not found")
     try:
-        rec = process_payment(PAYMENTS, inv, body.amount_usd, body.method)
-        if inv["status"] == "paid":
+        rec, created = process_payment(PAYMENTS, inv, body.amount_usd, body.method, body.idempotency_key)
+        if created and inv["status"] == "paid":
             HOLDS[inv["student_id"]] = False
             publish_hold_changed(inv["student_id"], False, f"Paid invoice {inv['invoice_id']}")
         return rec
