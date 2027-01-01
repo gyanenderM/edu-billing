@@ -11,4 +11,4 @@ def test_payment_marks_invoice_paid():
 def test_refund_and_aid_baseline():
     inv = {"invoice_id": "i1", "amount_paid_usd": 100.0}
     assert record_refund([], inv, 50.0, "drop")["amount_usd"] == 50.0
-    assert disburse_aid([], "s1", "2026-fall", 1000.0, 9)["amount_usd"] == 1000.0
+    assert disburse_aid([], "s1", "2026-fall", 1000.0, 12)["amount_usd"] == 1000.0
