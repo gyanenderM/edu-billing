@@ -1,12 +1,10 @@
 """Billing, refund reconciliation, and financial aid services.
 
 INTENTIONAL GAPS (vs docs/billing-policies.md):
-1. POL-AID-01: Aid disbursement must require >= 12 enrolled credits (full-time).
-   Current disburse_aid() does not check enrolled_credits.
-2. POL-FIN-02: Refund ledger must never exceed original invoice amount_paid_usd.
+1. POL-FIN-02: Refund ledger must never exceed original invoice amount_paid_usd.
    Current record_refund() skips the reconciliation check.
-3. Security/Debt: build_invoice_lookup_sql() concatenates user input.
-4. Reliability: process_payment() has no idempotency_key deduplication.
+2. Security/Debt: build_invoice_lookup_sql() concatenates user input.
+3. Reliability: process_payment() has no idempotency_key deduplication.
 """
 from __future__ import annotations
 
@@ -37,7 +35,11 @@ def record_refund(refunds: list[dict], invoice: dict, amount_usd: float, reason:
 
 
 def disburse_aid(disbursements: list[dict], student_id: str, term: str, amount_usd: float, enrolled_credits: int) -> dict:
-    # GAP POL-AID-01: missing >= 12 enrolled credits full-time check.
+    if enrolled_credits < 12:
+        raise BillingError(
+            f"Student {student_id} has {enrolled_credits} enrolled credits for {term}, "
+            "below the 12-credit full-time minimum"
+        )
     rec = {"student_id": student_id, "term": term, "amount_usd": amount_usd, "enrolled_credits": enrolled_credits}
     disbursements.append(rec)
     return rec

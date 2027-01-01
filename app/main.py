@@ -93,7 +93,10 @@ def refund(body: RefundIn):
 
 @app.post("/aid/disbursements")
 def aid(body: AidIn):
-    return disburse_aid(DISBURSEMENTS, body.student_id, body.term, body.amount_usd, body.enrolled_credits)
+    try:
+        return disburse_aid(DISBURSEMENTS, body.student_id, body.term, body.amount_usd, body.enrolled_credits)
+    except BillingError as exc:
+        raise HTTPException(400, str(exc)) from exc
 
 
 @app.get("/invoices/search")
