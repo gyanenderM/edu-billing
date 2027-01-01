@@ -9,6 +9,9 @@ INTENTIONAL GAPS (vs docs/billing-policies.md):
 from __future__ import annotations
 
 
+FULL_TIME_MIN_CREDITS = 12
+
+
 class BillingError(ValueError):
     pass
 
@@ -35,10 +38,10 @@ def record_refund(refunds: list[dict], invoice: dict, amount_usd: float, reason:
 
 
 def disburse_aid(disbursements: list[dict], student_id: str, term: str, amount_usd: float, enrolled_credits: int) -> dict:
-    if enrolled_credits < 12:
+    if enrolled_credits < FULL_TIME_MIN_CREDITS:
         raise BillingError(
             f"Student {student_id} has {enrolled_credits} enrolled credits for {term}, "
-            "below the 12-credit full-time minimum"
+            f"below the {FULL_TIME_MIN_CREDITS}-credit full-time minimum"
         )
     rec = {"student_id": student_id, "term": term, "amount_usd": amount_usd, "enrolled_credits": enrolled_credits}
     disbursements.append(rec)
