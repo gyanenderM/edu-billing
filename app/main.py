@@ -84,7 +84,7 @@ def pay_invoice(body: PaymentIn):
 def refund(body: RefundIn):
     inv = INVOICES.get(body.invoice_id)
     if not inv:
-        raise HTTPException(404, "Invoice not found")
+        raise HTTPException(400, "Invoice not found")
     try:
         return record_refund(REFUNDS, inv, body.amount_usd, body.reason)
     except BillingError as exc:
